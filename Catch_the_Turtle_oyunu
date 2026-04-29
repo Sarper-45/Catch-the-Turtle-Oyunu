@@ -1,0 +1,97 @@
+# ÖDEV (CATCH THE TURTLE OYUNU YAPILIŞI)
+import turtle
+import random
+
+# Ekran oluşturma kodları
+drawing_board4 = turtle.Screen() #ekran oluşturma
+drawing_board4.bgcolor("white") #ekran rengi
+drawing_board4.title("Catch the Turtle") #ekran başlığı
+
+# Turtle oluşturma kodları
+instance3 = turtle.Turtle()   #turtle oluşturma , turtle = instance3
+instance3.color("green")      #turtle rengi
+instance3.shape("turtle")     #turtle şekli oluşturma
+instance3.penup()             #turtle hareket ederken çizgi oluşmamasını sağlar
+instance3.shapesize(3,3,8)    #turtle boyutu
+
+# Puan,süre ve tıklanabilirlik
+puan = 0
+süre = 30
+tıklanabilir = True
+
+# Yazı kaplumbağası
+yazı = turtle.Turtle()        #yazı için turtle
+yazı.hideturtle()             #yazı turtle'ı görünmez
+yazı.penup()                  #arkasında çizgi bırakmamasını sağlar
+yazı.goto(0,260)              #yazıların nerede görüneceğine dair x ve y koordinatları
+
+# Süre kaplumbağası
+süre_yazı = turtle.Turtle()   #belirlenen süre için turtle oluşturma
+süre_yazı.hideturtle()        #süre turtle'ı görünmez
+süre_yazı.penup()             #arkasında çizgi 
+süre_yazı.goto(0,230)         #sürenin nerede görüneceğine dair x ve y koordinatları
+
+# Puan güncellemesi
+def puan_güncelle():
+    yazı.clear()              #önceki yazıyı temizle(sil)
+    yazı.write(f"Puan:{puan}", align="center", font=("Arial",16, "bold")) #yenisini yaz
+
+# Süre güncellemesi
+def süre_güncelle():
+    süre_yazı.clear()         #önceki süreyi temizle(sil)
+    süre_yazı.write(f"Süre:{süre}", align="center", font=("Arial",16, "bold")) #yenisini yaz
+puan_güncelle()
+süre_güncelle()
+
+# Tıklandığında +1 puan ekleme
+def tıkla(x,y):
+    global puan, tıklanabilir       #fonksiyonun dışarısında tanımlanan değerleri fonksiyon 
+    if süre > 0 and tıklanabilir:   #içinde kullanmak için "global" kullanılır
+        puan += 1
+        tıklanabilir = False
+        puan_güncelle()
+instance3.onclick(tıkla)            #turtle'ın tıklanabilmesi için "onclick" kullanılır
+    
+# Rasgele konumlanma
+def yeni_konum():
+    x = random.randint(-300, 300) #rastgele koordinatlar için random paketinden randint kodu kullanılır
+    y = random.randint(-250, 250)
+    instance3.goto(x,y)
+    
+# Görünme ve gizlenme 
+def gizle():
+    if süre > 0:
+        instance3.hideturtle()  #gizlenme ve görünme zamanlarını ayarlamak için "ontimer" kullanılır
+        drawing_board4.ontimer(göster, 500) # 0.5 saniye sonra göster.
+    
+def göster():
+    global tıklanabilir
+    if süre > 0:
+        yeni_konum()
+        tıklanabilir = True
+        instance3.showturtle()  #turtle görünür
+        drawing_board4.ontimer(gizle, 500) # 0.5 saniye sonra gizle.
+    
+# Geri sayım
+def geri_sayım():
+    global süre
+    if süre > 0:
+        süre -= 1
+        süre_güncelle()
+        drawing_board4.ontimer(geri_sayım, 1000)
+    else:
+        oyun_bitti()
+        
+# Oyun bitişi
+def oyun_bitti():
+    instance3.hideturtle()
+    yazı.goto(0,0)
+    yazı.write(f"Oyun Bitti!\nPuanın:{puan}", align="center", font=("Arial", 20, "bold"))
+
+# Başlat
+göster()
+geri_sayım()
+turtle.done()    
+
+# Oyun ikinci kez açılmazsa yeniden başlatmak için
+turtle.reset()   
